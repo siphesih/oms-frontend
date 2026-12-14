@@ -1,4 +1,4 @@
-/* Shared building blocks: cards, buttons, form fields, tables, page headers. */
+/* Shared building blocks: page headers, cards, buttons, pills, form fields, tables. */
 
 .page {
   display: flex;
@@ -15,9 +15,10 @@
 }
 
 .pageTitle {
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .pageSubtitle {
@@ -34,10 +35,15 @@
   margin-bottom: 6px;
 }
 
+.backLink:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
 .card {
   background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
   padding: 20px 22px;
   min-width: 0;
 }
@@ -62,7 +68,7 @@
 
 .cardTitle {
   font-size: 1.02rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .muted {
@@ -73,16 +79,16 @@
   font-size: 0.86rem;
 }
 
-/* Buttons */
+/* Buttons: pill-shaped */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: var(--radius);
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
@@ -99,7 +105,7 @@
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -134,7 +140,7 @@
 }
 
 .btnGhost:hover:not(:disabled) {
-  background: var(--neutral-soft);
+  background: var(--surface-muted);
   color: var(--text);
 }
 
@@ -143,18 +149,95 @@
 }
 
 .btnSm {
-  height: 32px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 14px;
   font-size: 0.85rem;
-  border-radius: var(--radius-sm);
 }
 
 .iconBtn {
   composes: btn;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: var(--radius-sm);
+}
+
+/* Pills: filters, sort, status categories */
+
+.pillRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pillScroll {
+  composes: pillRow;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pill:hover {
+  background: #e4e4e4;
+}
+
+/* small accent dot on a pill whose filter is in use */
+.pillDot {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.pillActive {
+  composes: pill;
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+.pillActive:hover {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.pillCount {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.pillActive .pillCount {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 /* Forms */
@@ -185,8 +268,8 @@
 }
 
 .input {
-  height: 42px;
-  padding: 0 14px;
+  height: 46px;
+  padding: 0 16px;
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -207,9 +290,9 @@
 
 .select {
   composes: input;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
   font-size: 0.88rem;
   width: auto;
 }
@@ -262,7 +345,6 @@
   letter-spacing: 0.04em;
   color: var(--text-muted);
   padding: 12px 22px;
-  background: var(--surface-muted);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -311,5 +393,14 @@
   .table td {
     padding-left: 16px;
     padding-right: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pageTitle {
+    font-size: 1.5rem;
+  }
+  .card {
+    padding: 16px;
   }
 }

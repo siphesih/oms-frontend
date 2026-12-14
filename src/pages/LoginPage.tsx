@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import type { LoginRedirectState } from '../auth/AuthContext';
 import { ErrorBanner, SuccessBanner } from '../components/States';
@@ -9,7 +9,6 @@ import ui from '../styles/ui.module.css';
 
 export function LoginPage() {
   const { user, login, endReason } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LoginRedirectState;
 
@@ -27,8 +26,8 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
+      // On success the user appears in AuthContext and the <Navigate> above sends them on
       await login(email.trim(), password);
-      navigate(target, { replace: true });
     } catch (err) {
       // 401 "Invalid email or password." or 400 validation text from the backend
       setError(err);

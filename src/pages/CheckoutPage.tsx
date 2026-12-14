@@ -4,7 +4,7 @@ import { ApiError } from '../api/client';
 import { inventoryApi } from '../api/inventoryApi';
 import { orderApi } from '../api/orderApi';
 import { useCart } from '../cart/CartContext';
-import { IconCart, IconChevronLeft, IconTrash, IconTruck } from '../components/Icons';
+import { IconCart, IconTrash, IconTruck } from '../components/Icons';
 import { ProductThumb } from '../components/ProductThumb';
 import { QuantityStepper } from '../components/QuantityStepper';
 import { EmptyState, ErrorBanner } from '../components/States';
@@ -53,129 +53,95 @@ export function CheckoutPage() {
     }
   }
 
-  const header = (
-    <div className={ui.pageHeader}>
-      <div>
-        <Link to="/inventory" className={ui.backLink}>
-          <IconChevronLeft size={16} /> Back to catalogue
-        </Link>
-        <h1 className={ui.pageTitle}>Place order</h1>
-        <p className={ui.pageSubtitle}>Check your items and choose whether you need delivery.</p>
-      </div>
-    </div>
-  );
-
   if (cart.lines.length === 0) {
     return (
       <div className={ui.page}>
-        {header}
-        <div className={ui.card}>
-          <EmptyState
-            icon={<IconCart size={26} />}
-            title="Your cart is empty"
-            action={
-              <Link to="/inventory" className={ui.btnPrimary}>
-                Browse the catalogue
-              </Link>
-            }
-          >
-            Add products to your cart before placing an order.
-          </EmptyState>
-        </div>
+        <h1 className={ui.pageTitle}>Cart</h1>
+        <EmptyState
+          icon={<IconCart size={26} />}
+          title="Your cart is empty"
+          action={
+            <Link to="/inventory" className={ui.btnPrimary}>
+              Go to the shop
+            </Link>
+          }
+        >
+          Add products to your cart before placing an order.
+        </EmptyState>
       </div>
     );
   }
 
   return (
     <div className={ui.page}>
-      {header}
+      <div>
+        <h1 className={ui.pageTitle}>Cart</h1>
+        <p className={ui.pageSubtitle}>
+          {cart.count} {cart.count === 1 ? 'item' : 'items'}
+        </p>
+      </div>
 
-      {error ? (
-        <ErrorBanner error={error} onDismiss={() => setError(null)} />
-      ) : null}
+      {error ? <ErrorBanner error={error} onDismiss={() => setError(null)} /> : null}
       {error && stockRefreshed ? (
         <p className={ui.small + ' ' + ui.muted}>Stock levels in your cart were refreshed. Adjust the quantities and try again.</p>
       ) : null}
 
       <div className={styles.layout}>
         <div className={styles.mainCol}>
-          <section className={ui.cardFlush}>
-            <div className={ui.cardHeader}>
-              <h2 className={ui.cardTitle}>Items</h2>
-            </div>
-            <div className={ui.tableWrap}>
-              <table className={ui.table}>
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th className={ui.num}>Unit price</th>
-                    <th className={ui.num}>Line total</th>
-                    <th aria-label="Remove" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {cart.lines.map((line) => (
-                    <tr key={line.itemId}>
-                      <td>
-                        <div className={styles.product}>
-                          <ProductThumb size="sm" />
-                          <div>
-                            <div className={styles.productName}>{line.itemName}</div>
-                            <div className={ui.small + ' ' + ui.muted}>{line.stockQuantity} available</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <QuantityStepper
-                          value={line.quantity}
-                          max={line.stockQuantity}
-                          label={line.itemName}
-                          onChange={(q) => cart.setQuantity(line.itemId, q)}
-                        />
-                      </td>
-                      <td className={ui.num}>{formatMoney(line.price)}</td>
-                      <td className={ui.num}>
-                        <strong>{formatMoney(line.price * line.quantity)}</strong>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className={ui.iconBtn}
-                          onClick={() => cart.remove(line.itemId)}
-                          aria-label={`Remove ${line.itemName}`}
-                        >
-                          <IconTrash size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <ul className={styles.lines} aria-label="Items in your cart">
+            {cart.lines.map((line) => (
+              <li key={line.itemId} className={styles.line}>
+                <ProductThumb size="md" />
+                <div className={styles.lineMain}>
+                  <span className={styles.lineName}>{line.itemName}</span>
+                  <span className={ui.small + ' ' + ui.muted}>
+                    {formatMoney(line.price)} each · {line.stockQuantity} available
+                  </span>
+                  <div className={styles.lineControls}>
+                    <QuantityStepper
+                      value={line.quantity}
+                      max={line.stockQuantity}
+                      label={line.itemName}
+                      onChange={(q) => cart.setQuantity(line.itemId, q)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.remove}
+                      onClick={() => cart.remove(line.itemId)}
+                      aria-label={`Remove ${line.itemName}`}
+                    >
+                      <IconTrash size={18} />
+                    </button>
+                  </div>
+                </div>
+                <strong className={styles.lineTotal}>{formatMoney(line.price * line.quantity)}</strong>
+              </li>
+            ))}
+          </ul>
 
-          <section className={ui.card}>
-            <div className={ui.cardHeader}>
-              <h2 className={ui.cardTitle}>Delivery</h2>
-            </div>
-            <label className={deliveryNeeded ? ui.checkboxChecked : ui.checkbox}>
-              <input type="checkbox" checked={deliveryNeeded} onChange={(e) => setDeliveryNeeded(e.target.checked)} />
-              <span>
-                <strong className={styles.optionTitle}>
-                  <IconTruck size={18} /> Deliver this order
-                </strong>
-                <span className={ui.small + ' ' + ui.muted}>
-                  {deliveryNeeded
-                    ? "You'll enter the recipient and address on the next step."
-                    : 'No delivery: the order is placed without a delivery address.'}
-                </span>
+          <label className={styles.toggleRow}>
+            <span className={styles.toggleIcon}>
+              <IconTruck size={24} />
+            </span>
+            <span className={styles.toggleText}>
+              <span className={styles.toggleTitle}>Deliver this order</span>
+              <span className={ui.small + ' ' + ui.muted}>
+                {deliveryNeeded
+                  ? "You'll enter the recipient and address on the next step."
+                  : 'Off: the order is placed without a delivery address.'}
               </span>
-            </label>
-          </section>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className={styles.switch}
+              checked={deliveryNeeded}
+              onChange={(e) => setDeliveryNeeded(e.target.checked)}
+            />
+          </label>
         </div>
 
-        <aside className={`${ui.card} ${styles.summary}`}>
+        <aside className={styles.summary}>
           <h2 className={ui.cardTitle}>Order summary</h2>
           <div className={styles.totalRow}>
             <span>Total</span>
@@ -184,9 +150,11 @@ export function CheckoutPage() {
           <p className={ui.small + ' ' + ui.muted}>
             The final total uses the price of each item at the moment the order is placed.
           </p>
-          <button type="button" className={`${ui.btnPrimary} ${ui.btnBlock}`} onClick={placeOrder} disabled={submitting}>
-            {submitting ? 'Placing order…' : deliveryNeeded ? 'Place order & add delivery' : 'Place order'}
-          </button>
+          <div className={styles.placeBar}>
+            <button type="button" className={`${ui.btnPrimary} ${ui.btnBlock}`} onClick={placeOrder} disabled={submitting}>
+              {submitting ? 'Placing order…' : deliveryNeeded ? 'Place order & add delivery' : 'Place order'}
+            </button>
+          </div>
         </aside>
       </div>
     </div>

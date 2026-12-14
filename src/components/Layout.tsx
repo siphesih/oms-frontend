@@ -1,9 +1,9 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { initials } from '../utils/format';
-import { IconCart, IconGrid, IconLogo, IconLogout, IconReceipt, IconTruck } from './Icons';
+import { IconBag, IconBox, IconCart, IconHelp, IconLogo, IconLogout, IconTruck, IconUser } from './Icons';
 import styles from './Layout.module.css';
 
 interface NavItem {
@@ -13,35 +13,45 @@ interface NavItem {
   badge?: number;
 }
 
-const today = new Intl.DateTimeFormat('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-
-// The frame around every logged-in page: sidebar on the left, top bar, page content in <Outlet />.
+// The frame around every logged-in page. Desktop: sidebar + slim top bar. Tablet: icon rail.
+// Phone (under 768px): no sidebar; a bottom tab bar instead.
 export function Layout() {
   const { user, isAdmin, logout } = useAuth();
   const { count } = useCart();
+  const { pathname } = useLocation();
   if (!user) return null; // ProtectedRoute guarantees a user; this keeps TypeScript happy
 
   const displayName = user.firstName ?? user.email;
 
   const mainNav: NavItem[] = [
-    { to: '/inventory', label: 'Catalogue', icon: <IconGrid /> },
+    { to: '/inventory', label: 'Shop', icon: <IconBag /> },
     { to: '/checkout', label: 'Cart', icon: <IconCart />, badge: count },
-    { to: '/orders', label: 'My Orders', icon: <IconReceipt /> },
+    { to: '/orders', label: 'My Orders', icon: <IconBox /> },
+    { to: '/account', label: 'Profile', icon: <IconUser /> },
+    { to: '/help', label: 'Help', icon: <IconHelp /> },
   ];
   const adminNav: NavItem[] = [{ to: '/admin/deliveries', label: 'Deliveries', icon: <IconTruck /> }];
+
+  // Phone tabs: the four everyday destinations, plus Deliveries for admins
+  const tabs: NavItem[] = [
+    { to: '/inventory', label: 'Shop', icon: <IconBag size={24} /> },
+    { to: '/checkout', label: 'Cart', icon: <IconCart size={24} />, badge: count },
+    { to: '/orders', label: 'Orders', icon: <IconBox size={24} /> },
+    ...(isAdmin ? [{ to: '/admin/deliveries', label: 'Deliveries', icon: <IconTruck size={24} /> }] : []),
+    { to: '/account', label: 'Profile', icon: <IconUser size={24} /> },
+  ];
 
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <span className={styles.logo}>
-            <IconLogo size={22} />
+            <IconLogo size={20} />
           </span>
           <span className={styles.brandText}>OMS</span>
         </div>
 
         <nav className={styles.nav} aria-label="Main">
-          <p className={styles.navSection}>Menu</p>
           {mainNav.map((item) => (
             <SidebarLink key={item.to} item={item} />
           ))}
@@ -63,26 +73,15 @@ export function Layout() {
 
       <div className={styles.main}>
         <header className={styles.topbar}>
-          <div className={styles.greeting}>
-            <p className={styles.hello}>Hello, {displayName}</p>
-            <p className={styles.date}>{today}</p>
-          </div>
+          <p className={styles.hello}>Hi, {displayName}</p>
           <div className={styles.topActions}>
-            <Link to="/checkout" className={styles.cartButton} aria-label={`Cart, ${count} items`} title="Cart">
+            <Link to="/checkout" className={styles.iconLink} aria-label={`Cart, ${count} items`} title="Cart">
               <IconCart />
-              {count > 0 && <span className={styles.cartCount}>{count}</span>}
+              {count > 0 && <span className={styles.count}>{count}</span>}
             </Link>
-            <div className={styles.user}>
-              <span className={styles.avatar} aria-hidden="true">
-                {initials(displayName)}
-              </span>
-              <span className={styles.userText}>
-                <span className={styles.userName}>{user.email}</span>
-                <span className={styles.userMeta}>
-                  {isAdmin ? 'Administrator' : 'Customer'} · ID {user.customerId}
-                </span>
-              </span>
-            </div>
+            <Link to="/account" className={styles.avatar} aria-label="Profile" title={user.email}>
+              {initials(displayName)}
+            </Link>
           </div>
         </header>
 
@@ -90,6 +89,25 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <nav className={styles.tabbar} aria-label="Tabs">
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            className={({ isActive }) =>
+              // Help has no tab of its own; it's reached from Profile
+              isActive || (tab.to === '/account' && pathname.startsWith('/help')) ? `${styles.tab} ${styles.tabActive}` : styles.tab
+            }
+          >
+            <span className={styles.tabIcon}>
+              {tab.icon}
+              {tab.badge ? <span className={styles.tabBadge}>{tab.badge}</span> : null}
+            </span>
+            <span>{tab.label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

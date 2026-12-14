@@ -1,22 +1,27 @@
-.row {
-  cursor: pointer;
-  transition: background 0.12s;
+.list {
+  display: flex;
+  flex-direction: column;
+  max-width: 860px;
 }
 
-.row:hover {
-  background: var(--surface-muted);
+/* a hairline between orders; menu rows elsewhere have none */
+.list > a + a {
+  border-top: 1px solid var(--border);
+  border-radius: 0;
 }
 
-.orderLink {
-  font-weight: 650;
+.list > a:hover {
+  border-radius: var(--radius);
 }
 
-.date {
-  white-space: nowrap;
-  color: var(--text-muted);
+.titleLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.chevron {
-  width: 40px;
-  color: var(--text-faint);
+.total {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }

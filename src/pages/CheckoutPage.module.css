@@ -1,7 +1,7 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
   align-items: start;
 }
 
@@ -12,27 +12,138 @@
   min-width: 0;
 }
 
-.product {
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
 }
 
-.productName {
+.line {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.line:first-child {
+  padding-top: 0;
+}
+
+.lineMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lineName {
   font-weight: 600;
+  font-size: 1.02rem;
 }
 
-.optionTitle {
+.lineControls {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-top: 8px;
+}
+
+.remove {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.lineTotal {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* "Deliver this order" as a list row with a switch */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.toggleIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+}
+
+.toggleText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.toggleTitle {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.switch {
+  appearance: none;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--primary);
+}
+
+.switch:checked::after {
+  transform: translateX(18px);
 }
 
 .summary {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
   position: sticky;
   top: calc(var(--topbar-height) + 20px);
 }
@@ -56,5 +167,24 @@
   }
   .summary {
     position: static;
+  }
+}
+
+/* Phone: keep the Place order button in reach, above the tab bar */
+@media (max-width: 767px) {
+  .placeBar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--tabbar-height) + 12px + env(safe-area-inset-bottom));
+    z-index: 15;
+  }
+  .placeBar button {
+    height: 50px;
+    box-shadow: var(--shadow-pop);
+  }
+  /* room so the fixed button never covers the summary */
+  .summary {
+    margin-bottom: 64px;
   }
 }

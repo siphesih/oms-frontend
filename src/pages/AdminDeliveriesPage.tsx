@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { deliveryApi } from '../api/deliveryApi';
 import type { Delivery, DeliveryStatus } from '../api/types';
 import { IconRefresh, IconTruck } from '../components/Icons';
+import { PillMenu } from '../components/PillMenu';
+import type { PillOption } from '../components/PillMenu';
 import { StatusBadge } from '../components/StatusBadge';
 import { EmptyState, ErrorBanner, ErrorState, LoadingState, SuccessBanner } from '../components/States';
 import { formatDate, formatDateTime, statusLabel } from '../utils/format';
@@ -23,6 +25,12 @@ const NEXT: Record<DeliveryStatus, DeliveryStatus[]> = {
 };
 
 type Filter = 'ALL' | DeliveryStatus;
+type Sort = 'newest' | 'oldest';
+
+const SORTS: PillOption<Sort>[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+];
 
 interface Feedback {
   deliveryId: number;
@@ -33,6 +41,7 @@ interface Feedback {
 export function AdminDeliveriesPage() {
   const { data: deliveries, error, loading, reload, setData } = useApi((signal) => deliveryApi.list(signal), []);
   const [filter, setFilter] = useState<Filter>('ALL');
+  const [sort, setSort] = useState<Sort>('newest');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   const counts = useMemo(() => {
@@ -41,21 +50,27 @@ export function AdminDeliveriesPage() {
     return c;
   }, [deliveries]);
 
+  // deliveryId grows with each new delivery, so it orders them by age
   const visible = useMemo(
-    () => [...(deliveries ?? [])].filter((d) => filter === 'ALL' || d.status === filter).sort((a, b) => b.deliveryId - a.deliveryId),
-    [deliveries, filter],
+    () =>
+      [...(deliveries ?? [])]
+        .filter((d) => filter === 'ALL' || d.status === filter)
+        .sort((a, b) => (sort === 'newest' ? b.deliveryId - a.deliveryId : a.deliveryId - b.deliveryId)),
+    [deliveries, filter, sort],
   );
 
   function replace(updated: Delivery) {
     if (deliveries) setData(deliveries.map((d) => (d.deliveryId === updated.deliveryId ? updated : d)));
   }
 
-  const tabs: { key: Filter; label: string; count: number }[] = [
+  // Status pills: the three choices, plus Failed when there are any
+  const pills: { key: Filter; label: string; count: number }[] = [
     { key: 'ALL', label: 'All', count: deliveries?.length ?? 0 },
     ...CHOICES.map((s) => ({ key: s, label: statusLabel(s), count: counts[s] })),
-    // FAILED can exist (the backend supports it) even though it isn't offered as a choice here
     ...(counts.FAILED > 0 ? [{ key: 'FAILED' as const, label: 'Failed', count: counts.FAILED }] : []),
   ];
+
+  const hasDeliveries = Boolean(deliveries && deliveries.length > 0);
 
   return (
     <div className={ui.page}>
@@ -64,19 +79,36 @@ export function AdminDeliveriesPage() {
           <h1 className={ui.pageTitle}>Deliveries</h1>
           <p className={ui.pageSubtitle}>Every customer's delivery. Move each one forward as it progresses.</p>
         </div>
-        <button type="button" className={ui.btn} onClick={() => { setFeedback(null); reload(); }} disabled={loading}>
+        <button
+          type="button"
+          className={ui.btnGhost}
+          onClick={() => {
+            setFeedback(null);
+            reload();
+          }}
+          disabled={loading}
+        >
           <IconRefresh size={16} /> Refresh
         </button>
       </div>
 
-      {deliveries && deliveries.length > 0 && (
-        <div className={styles.stats}>
-          {CHOICES.map((s) => (
-            <div key={s} className={`${ui.card} ${styles.stat}`}>
-              <StatusBadge status={s} />
-              <span className={styles.statValue}>{counts[s]}</span>
-            </div>
-          ))}
+      {hasDeliveries && (
+        <div className={styles.controls}>
+          <div className={ui.pillScroll} role="tablist" aria-label="Filter by status">
+            {pills.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === p.key}
+                className={filter === p.key ? ui.pillActive : ui.pill}
+                onClick={() => setFilter(p.key)}
+              >
+                {p.label} <span className={ui.pillCount}>{p.count}</span>
+              </button>
+            ))}
+          </div>
+          <PillMenu<Sort> label="Sort" icon="caret" options={SORTS} value={sort} onChange={setSort} active={sort !== 'newest'} />
         </div>
       )}
 
@@ -88,62 +120,39 @@ export function AdminDeliveriesPage() {
         </SuccessBanner>
       ) : null}
 
-      <section className={ui.cardFlush}>
-        {deliveries && deliveries.length > 0 && (
-          <div className={styles.tabs} role="tablist" aria-label="Filter by status">
-            {tabs.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={filter === t.key}
-                className={filter === t.key ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-                onClick={() => setFilter(t.key)}
-              >
-                {t.label} <span className={styles.tabCount}>{t.count}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {loading && !deliveries ? (
-          <LoadingState label="Loading deliveries…" />
-        ) : error ? (
+      {loading && !deliveries ? (
+        <LoadingState label="Loading deliveries…" />
+      ) : error ? (
+        <div className={ui.card}>
           <ErrorState error={error} title="Couldn't load deliveries" onRetry={reload} />
-        ) : !deliveries || deliveries.length === 0 ? (
-          <EmptyState icon={<IconTruck size={26} />} title="No deliveries yet">
-            Deliveries appear here once customers add delivery details to their orders.
-          </EmptyState>
-        ) : visible.length === 0 ? (
-          <EmptyState icon={<IconTruck size={26} />} title={`No ${statusLabel(filter).toLowerCase()} deliveries`} />
-        ) : (
-          <div className={ui.tableWrap}>
-            <table className={ui.table}>
-              <thead>
-                <tr>
-                  <th>Delivery</th>
-                  <th>Recipient &amp; address</th>
-                  <th>Status</th>
-                  <th>Change status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((d) => (
-                  <DeliveryRow
-                    key={d.deliveryId}
-                    delivery={d}
-                    onUpdated={(updated) => {
-                      replace(updated);
-                      setFeedback({ deliveryId: updated.deliveryId, message: updated.message ?? `Status is now ${statusLabel(updated.status)}` });
-                    }}
-                    onError={(err) => setFeedback({ deliveryId: d.deliveryId, error: err })}
-                  />
-                ))}
-              </tbody>
-            </table>
+        </div>
+      ) : !hasDeliveries ? (
+        <EmptyState icon={<IconTruck size={26} />} title="No deliveries yet">
+          Deliveries appear here once customers add delivery details to their orders.
+        </EmptyState>
+      ) : visible.length === 0 ? (
+        <EmptyState icon={<IconTruck size={26} />} title={`No ${statusLabel(filter).toLowerCase()} deliveries`} />
+      ) : (
+        <div className={styles.list}>
+          <div className={styles.head} aria-hidden="true">
+            <span>Delivery</span>
+            <span>Recipient &amp; address</span>
+            <span>Status</span>
+            <span>Change status</span>
           </div>
-        )}
-      </section>
+          {visible.map((d) => (
+            <DeliveryRow
+              key={d.deliveryId}
+              delivery={d}
+              onUpdated={(updated) => {
+                replace(updated);
+                setFeedback({ deliveryId: updated.deliveryId, message: updated.message ?? `Status is now ${statusLabel(updated.status)}` });
+              }}
+              onError={(err) => setFeedback({ deliveryId: d.deliveryId, error: err })}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -181,29 +190,29 @@ function DeliveryRow({ delivery, onUpdated, onError }: RowProps) {
   }
 
   return (
-    <tr>
-      <td className={styles.idCol}>
-        <div className={styles.idCell}>#{delivery.deliveryId}</div>
+    <div className={styles.row} role="group" aria-label={`Delivery ${delivery.deliveryId}`}>
+      <div className={styles.idCol}>
+        <div className={styles.id}>#{delivery.deliveryId}</div>
         <div className={ui.small + ' ' + ui.muted}>Order #{delivery.orderId}</div>
         <div className={ui.small + ' ' + ui.muted}>Customer {delivery.customerId}</div>
-      </td>
-      <td className={styles.address}>
+      </div>
+      <div className={styles.address}>
         <div className={styles.strong}>{delivery.recipientName}</div>
         <div>{delivery.addressLine}</div>
         <div className={ui.small + ' ' + ui.muted}>
           {delivery.city}, {delivery.postalCode} · {delivery.contactNumber}
         </div>
-      </td>
-      <td>
+      </div>
+      <div className={styles.status}>
         <StatusBadge status={delivery.status} />
         {delivery.scheduledDate && <div className={ui.small + ' ' + ui.muted}>Scheduled {formatDate(delivery.scheduledDate)}</div>}
         {delivery.completedDate && <div className={ui.small + ' ' + ui.muted}>{formatDateTime(delivery.completedDate)}</div>}
-      </td>
-      <td>
+      </div>
+      <div className={styles.actions}>
         {isFinal ? (
           <span className={ui.small + ' ' + ui.muted}>Final, no further changes</span>
         ) : (
-          <div className={styles.actions}>
+          <>
             <select
               className={ui.select}
               value={choice}
@@ -225,9 +234,9 @@ function DeliveryRow({ delivery, onUpdated, onError }: RowProps) {
             >
               {saving ? 'Saving…' : 'Update'}
             </button>
-          </div>
+          </>
         )}
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }

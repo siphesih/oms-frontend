@@ -1,0 +1,106 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionTitle {
+  font-size: 1.65rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  padding: 8px 0 6px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 8px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.row:hover {
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+
+.icon {
+  width: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+}
+
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.chevron {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.band {
+  border: none;
+  height: 10px;
+  margin: 16px -32px;
+  background: var(--band);
+}
+
+@media (max-width: 1100px) {
+  .band {
+    margin-left: -22px;
+    margin-right: -22px;
+  }
+}
+
+@media (max-width: 767px) {
+  .band {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+}

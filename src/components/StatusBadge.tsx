@@ -2,12 +2,13 @@ import type { DeliveryStatus, OrderStatus } from '../api/types';
 import { statusLabel } from '../utils/format';
 import styles from './StatusBadge.module.css';
 
+// Mostly monochrome: grey = waiting, accent = on its way, black = done, red only for a failure
 const TONE: Record<OrderStatus | DeliveryStatus, string> = {
-  PLACED: styles.info,
+  PLACED: styles.neutral,
   PENDING: styles.neutral,
-  OUT_FOR_DELIVERY: styles.warning,
-  DELIVERED: styles.success,
-  COMPLETED: styles.primary,
+  OUT_FOR_DELIVERY: styles.accent,
+  DELIVERED: styles.dark,
+  COMPLETED: styles.dark,
   FAILED: styles.danger,
 };
 

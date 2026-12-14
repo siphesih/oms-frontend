@@ -137,40 +137,36 @@ function ItemsCard({ order }: { order: Order }) {
           {order.items.length} {order.items.length === 1 ? 'product' : 'products'}
         </span>
       </div>
-      <div className={ui.tableWrap}>
-        <table className={ui.table}>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th className={ui.num}>Qty</th>
-              <th className={ui.num}>Unit price</th>
-              <th className={ui.num}>Line total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.items.map((item) => (
-              <tr key={item.orderItemId}>
-                <td>
-                  <div className={styles.product}>
-                    <ProductThumb size="sm" />
-                    <div>
-                      <div className={styles.productName}>{item.itemName}</div>
-                      <div className={ui.small + ' ' + ui.muted}>Item #{item.itemId}</div>
-                    </div>
-                  </div>
-                </td>
-                <td className={ui.num}>{item.quantity}</td>
-                <td className={ui.num}>
-                  {formatMoney(item.unitPriceAtPurchase)}
-                  <div className={ui.small + ' ' + ui.muted}>at purchase</div>
-                </td>
-                <td className={ui.num}>
-                  <strong>{formatMoney(item.subtotal)}</strong>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/* Four columns on wide screens; on phones qty and unit price move under the name */}
+      <div className={styles.items} role="table" aria-label="Items in this order">
+        <div className={styles.itemsHead} role="row">
+          <span role="columnheader">Product</span>
+          <span role="columnheader" className={styles.right}>Qty</span>
+          <span role="columnheader" className={styles.right}>Unit price</span>
+          <span role="columnheader" className={styles.right}>Line total</span>
+        </div>
+        {order.items.map((item) => (
+          <div key={item.orderItemId} className={styles.item} role="row">
+            <div className={styles.product} role="cell">
+              <ProductThumb size="sm" />
+              <div>
+                <div className={styles.productName}>{item.itemName}</div>
+                <div className={ui.small + ' ' + ui.muted}>Item #{item.itemId}</div>
+              </div>
+            </div>
+            <span className={`${styles.qty} ${styles.right}`} role="cell">
+              {item.quantity}
+            </span>
+            <span className={`${styles.unit} ${styles.right}`} role="cell">
+              <span className={styles.qtyInline}>{item.quantity} × </span>
+              {formatMoney(item.unitPriceAtPurchase)}
+              <span className={styles.atPurchase}> at purchase</span>
+            </span>
+            <strong className={`${styles.lineTotal} ${styles.right}`} role="cell">
+              {formatMoney(item.subtotal)}
+            </strong>
+          </div>
+        ))}
       </div>
     </section>
   );

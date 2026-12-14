@@ -2,24 +2,26 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: linear-gradient(140deg, var(--primary-soft) 0%, var(--primary-soft-2) 100%);
-  color: var(--primary);
+  background: var(--image-bg);
+  color: var(--text-faint);
 }
 
 .sm {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 44px;
+  height: 52px;
+  border-radius: 6px;
 }
 
 .md {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 56px;
+  height: 68px;
+  border-radius: 8px;
 }
 
+/* product card image: portrait, like a photo would be */
 .lg {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 14px;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }

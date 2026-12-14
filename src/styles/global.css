@@ -1,38 +1,46 @@
+/* Look: off-white background, near-black text, one blue-violet accent.
+   Red is kept only for errors and failed deliveries. */
 :root {
-  --bg: #f3f1fb;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-muted: #f8f7fd;
-  --border: #ebe8f5;
-  --border-strong: #dcd7ee;
+  --surface-muted: #efefef; /* filled pills, hovers */
+  --image-bg: #f2f0ed; /* product image placeholder */
+  --band: #e6e6e6; /* thick separator between page sections */
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
 
-  --text: #1d1b2c;
-  --text-muted: #6e6a85;
-  --text-faint: #a19db6;
+  --text: #121212;
+  --text-muted: #5c5c5c;
+  --text-faint: #9a9a9a;
 
-  --primary: #6d4aff;
-  --primary-hover: #5b37f2;
-  --primary-soft: #f0ecff;
-  --primary-soft-2: #e3dbff;
+  /* the one accent */
+  --primary: #5046e5;
+  --primary-hover: #4037cc;
+  --primary-soft: #efeefd;
+  --primary-soft-2: #dddafb;
 
-  --success: #13855a;
-  --success-soft: #e3f5ec;
-  --warning: #a86200;
-  --warning-soft: #fff3da;
-  --danger: #c93838;
-  --danger-soft: #fdecec;
-  --info: #2f62e0;
-  --info-soft: #e7eeff;
-  --neutral: #55516c;
-  --neutral-soft: #efedf6;
+  /* status colours are mostly monochrome; only errors are red */
+  --success: var(--text);
+  --success-soft: #ecebe6;
+  --warning: var(--text);
+  --warning-soft: #ecebe6;
+  --info: var(--primary);
+  --info-soft: var(--primary-soft);
+  --neutral: #5e5c57;
+  --neutral-soft: #ecebe6;
+  --danger: #c2352f;
+  --danger-soft: #fbeceb;
 
-  --radius-lg: 18px;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgba(40, 24, 110, 0.04), 0 6px 20px rgba(40, 24, 110, 0.05);
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(18, 18, 18, 0.04);
+  --shadow-pop: 0 8px 28px rgba(18, 18, 18, 0.12);
 
-  --sidebar-width: 240px;
+  --sidebar-width: 236px;
   --sidebar-rail: 76px;
-  --topbar-height: 68px;
+  --topbar-height: 64px;
+  --tabbar-height: 64px;
 
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
