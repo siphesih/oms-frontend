@@ -1,0 +1,95 @@
+.panel {
+  position: sticky;
+  top: calc(var(--topbar-height) + 20px);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 28px 8px;
+  color: var(--text-muted);
+}
+
+.empty svg {
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.lines {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.line {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lineMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lineName {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.remove {
+  border-color: transparent;
+  color: var(--text-faint);
+}
+
+.remove:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.lineTotal {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 0 16px;
+  font-size: 1.02rem;
+}
+
+.total strong {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    position: static;
+  }
+  .lines {
+    max-height: none;
+  }
+}

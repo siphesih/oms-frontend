@@ -1,0 +1,22 @@
+.row {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.row:hover {
+  background: var(--surface-muted);
+}
+
+.orderLink {
+  font-weight: 650;
+}
+
+.date {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.chevron {
+  width: 40px;
+  color: var(--text-faint);
+}
